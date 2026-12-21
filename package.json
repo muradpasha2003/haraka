@@ -10,7 +10,7 @@
     "doctor": "node bin/haraka.mjs doctor",
     "prove": "node bin/haraka.mjs prove",
     "demo": "node bin/haraka.mjs render examples/demo/script.json",
-    "test": "node test/frontmatter.mjs && node bin/haraka.mjs prove && node test/counts.mjs && node bin/haraka.mjs build examples/demo/script.json && node test/audio-ducking.mjs"
+    "test": "node test/frontmatter.mjs && node bin/haraka.mjs prove && node test/counts.mjs && node test/demo-fails.mjs && node test/audio-ducking.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.66.1"

@@ -26,7 +26,7 @@ jobs:
         run: node bin/haraka.mjs prove
       - name: README numbers match the build
         run: node test/counts.mjs
-      - name: the demo passes every gate
-        run: node bin/haraka.mjs build examples/demo/script.json
+      - name: the demo fails every gate it should
+        run: node test/demo-fails.mjs
       - name: the duck is measured, not assumed
         run: node test/audio-ducking.mjs
