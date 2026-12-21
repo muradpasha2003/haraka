@@ -24,6 +24,8 @@ jobs:
         run: node test/frontmatter.mjs
       - name: every gate blocks a broken render
         run: node bin/haraka.mjs prove
+      - name: README numbers match the build
+        run: node test/counts.mjs
       - name: the demo passes every gate
         run: node bin/haraka.mjs build examples/demo/script.json
       - name: the duck is measured, not assumed

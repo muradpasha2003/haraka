@@ -45,7 +45,8 @@ node bin/haraka.mjs render examples/demo/script.json
 ```
 
 `npm test` runs the whole check set the way CI does: frontmatter parsing, all
-fifteen gate-breakage cases, the demo build, and the audio duck measurement.
+21 gate-breakage cases, the demo build, the audio duck measurement, and a check
+that this README's numbers match what the build actually enforces.
 
 Output: `examples/demo/out/demo.mp4`.
 
@@ -62,23 +63,68 @@ the words do not do their job.
 ## The gates
 
 Every check below fails the build. `node bin/haraka.mjs prove` breaks each one on
-purpose and asserts that it fires.
+purpose and asserts that it fires: 21 rules, 21 blocked. A test keeps this page
+honest, so the number here cannot drift from the number the build enforces.
 
-| gate | what it catches | why it matters |
-|---|---|---|
-| `direction` | Arabic text whose computed `direction` is not `rtl` | punctuation and numbers jump to the wrong end of the line |
-| `negative-letter-spacing` | any negative `letter-spacing` on Arabic | pulls joined letters apart, the word stops being a word |
-| `line-height` | ratio below 1.5 | marks above and below the baseline clip into the next line |
-| `font-fallback` | a font stack with one family | digits and punctuation drift to another face mid-sentence |
-| `font-loaded` | a declared family that never loaded | silent fallback, the whole film is in the wrong typeface |
-| `presentation-forms` | pre-shaped characters (U+FB50 to U+FEFF) | the shaper shapes them a second time |
-| `numerals` | digits that disagree with the film's declared policy | ٣٧٥ and 375 in the same film |
-| `fragmentation` | Arabic split into one span per letter | joining is per text run, so letters come out disconnected |
-| `safe-area/overflow` | any text box outside the platform safe area | the title sits under the caption or the app header |
-| `writing/*` | hook, question, example and turn, plus length and pacing | a correct film nobody watches is still a failed film |
+**Arabic, measured on the live page**
 
-The safe-area and Arabic checks run on the live page at the moments a viewer
-actually sees: the settled part of every beat, not the idle document.
+| rule | catches |
+|---|---|
+| `direction` | Arabic whose computed `direction` is not `rtl` |
+| `negative-letter-spacing` | negative `letter-spacing`, which pulls joins apart |
+| `line-height` | a ratio below 1.5, where marks clip into the next line |
+| `font-fallback` | a font stack with no Latin fallback |
+| `font-loaded` | a declared family that never loaded |
+| `presentation-forms` | pre-shaped characters, shaped a second time |
+| `numerals` | digits that disagree with the film's declared policy |
+| `fragmentation` | Arabic split into one span per letter |
+| `safe-area/overflow` | any text box outside the platform safe area |
+
+**Writing and structure, from the spec**
+
+| rule | catches |
+|---|---|
+| `writing/hook-first` | a first beat that is not the hook |
+| `writing/missing-question` | no question beat |
+| `writing/turn-last` | a film that does not end on the turn |
+| `writing/line-length` | a line past the readable ceiling |
+| `writing/number-mismatch` | a figure on screen the voice does not say |
+| `writing/number-unspoken` | a figure on screen with no spoken form declared |
+| `writing/hook-no-self` | a hook about us, or opening on a greeting |
+| `writing/hook-word-count` | a hook past seven words |
+| `writing/brand-twice` | a brand that appears once, late, or too much |
+| `writing/cta-spoken` | no spoken call to action |
+| `writing/length-default` | past 32s without a stated reason |
+| `writing/sentence-length` | a breath past 12 words, or pace outside 120-180 wpm |
+
+**Motion, measured on pixels**
+
+| rule | catches |
+|---|---|
+| `motion/opening` | no motion inside a beat's first 500ms |
+| `motion/frame-zero` | an empty first frame, measured against a ground frame |
+| `motion/static-hold` | a text card held past twice its read time (cap 6s), or footage held past 3s |
+| `motion/beat-has-image` | type alone on any beat but the turn |
+| `motion/text-hold` | a line visible for less than 1.2s or more than 3s |
+| `motion/caption-onset` | a caption more than 120ms from the voice onset |
+
+**Audio, measured on the mix**
+
+| rule | catches |
+|---|---|
+| `audio/missing-voice` | a beat that promises a spoken line with no audio behind it |
+| `audio/true-peak` | a master above -1.0 dBTP |
+| `audio/loudness-range` | LRA outside 4-8 LU |
+| `audio/mono-check` | a mix that moves more than 1 LU when summed to mono |
+| `audio/bass-roll` | music below 150 Hz not attenuated by 6 dB |
+
+**Release, checked before a film ships**
+
+| rule | catches |
+|---|---|
+| `audio/phone-test` | no recorded phone-speaker listen |
+| `data/variant-set` | fewer than three hooks over one body |
+| `data/four-metrics` | no metrics.json with the four numbers |
 
 ## Audio
 
@@ -116,7 +162,7 @@ LEARNINGS.md          one dated entry per thing that broke and what fixed it
 
 ## What is proven, and what is not
 
-Proven, by running it: the pipeline end to end, the gates blocking fifteen rules,
+Proven, by running it: the pipeline end to end, the gates blocking 21 rules,
 a 1080x1920 render, the voice trim, the ducking depth, and the mix levels. CI
 runs the same checks on a clean runner on every push.
 
