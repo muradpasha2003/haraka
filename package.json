@@ -1,6 +1,6 @@
 {
   "name": "haraka",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "\u062d\u0631\u0643\u0629 \u2014 Arabic-first motion graphics for agents. A one-line topic in, a correct 9:16 MP4 out.",
   "type": "module",
   "bin": {

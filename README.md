@@ -127,6 +127,12 @@ sends, the WAV it writes, the 1 dB trim, the duck under the line, and a
 broadcast-level mix. That proves the code path; only a live request can prove
 Gemini accepts it.
 
+Read that carefully before quoting it: the stub proves our side of the wire and
+nothing on Google's. It does not prove that the API accepts the request, that a
+key is valid, that the quota allows it, or that the audio that comes back is the
+right Arabic. Those need one live call with a real key, and until that call is
+made the live path is unproven.
+
 Proven, but not by haraka itself: the audio in the demo film. Its five spoken
 lines were generated with Gemini TTS outside this repo and dropped in with
 `--voice-dir`, because no `GEMINI_API_KEY` was available in the environment where

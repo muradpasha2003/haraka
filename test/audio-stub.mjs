@@ -18,6 +18,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pcmToWav, wavDurationMs } from '../src/audio/wav.mjs';
 import { MODEL, VOICES } from '../src/audio/tts.mjs';
+import { mixWithMusic } from '../src/audio/mix.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(join(tmpdir(), 'haraka-stub-'));
@@ -214,14 +215,50 @@ const meanMax = async (file) => {
 const voiceWin = [600, 1400];   // inside the first line (starts at beat 0 + 120ms)
 const gapWin = [2000, 4200];    // no line is speaking here
 
-if (existsSync(line0) && existsSync(voiceWav)) {
-  const srcPeak = await peak(line0);
-  /* the track holds every line, so measure the window where only the first line
-     sits, not the whole track's peak (a different line can peak higher) */
-  const trackPeak = await peak(voiceWav, 200, 1500);
-  const trim = srcPeak - trackPeak;
-  notes.push(`voice trim measured: ${trim.toFixed(1)} dB (source peak ${srcPeak} dB, placed track peak ${trackPeak} dB)`);
-  check('the voice is trimmed by 1 dB on its way into the track', Math.abs(trim - 1) <= 0.5, `${trim.toFixed(1)} dB`);
+const bedPath = join(specDir, 'assets', 'music.wav');
+const totalMs = spec.beats.reduce((a, b) => a + b.dur, 0);
+
+/* Net trim, measured in the finished mix rather than on the track.
+   The design says the voice is trimmed exactly once, by 1 dB, where
+   buildVoiceTrack places it. Absolute levels cannot show this: the normaliser
+   pulls any mix back to the same loudness. So this builds the documented mix by
+   hand - one trim, literal -1 dB, the same gain structure and the same
+   normaliser - and compares the voice-to-bed ratio inside it with the ratio
+   inside the mix the shipped code produced. Equal ratios mean one trim. A second
+   trim anywhere in the shipped path moves its voice 1 dB and fails here. */
+if (existsSync(line0) && existsSync(line2) && existsSync(voiceWav)) {
+  const plainTrack = join(dir, 'voice-untrimmed.wav');
+  const place = [
+    '[0:a]adelay=120|120,aresample=48000[p0]',
+    '[1:a]adelay=4520|4520,aresample=48000[p1]',
+    '[p0][p1]amix=inputs=2:normalize=0:dropout_transition=0,' +
+      `apad,atrim=0:${(totalMs / 1000).toFixed(3)},pan=stereo|c0=c0|c1=c0[out]`
+  ].join(';');
+  await ff(['-i', line0, '-i', line2, '-filter_complex', place, '-map', '[out]', '-ar', '48000', plainTrack]);
+
+  const dur = (totalMs / 1000).toFixed(3);
+  const reference = join(dir, 'mix-one-trim.m4a');
+  const refFilter = [
+    `[0:a]volume=0.32,aloop=loop=-1:size=2e9,atrim=0:${dur},aresample=48000[bed]`,
+    '[1:a]volume=-1dB,aresample=48000,asplit=2[voice][sc]',
+    '[bed][sc]sidechaincompress=threshold=0.04:ratio=8:attack=15:release=380[ducked]',
+    '[ducked][voice]amix=inputs=2:normalize=0:duration=first:dropout_transition=0,' +
+      'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]'
+  ].join(';');
+  await ff(['-i', bedPath, '-i', plainTrack, '-filter_complex', refFilter, '-map', '[out]',
+    '-t', dur, '-ac', '2', '-ar', '48000', reference]);
+
+  const balance = async (file) => {
+    const v = await rms(file, ...voiceWin, 'highpass=f=300,lowpass=f=3800,');
+    const b = await rms(file, ...gapWin, 'bandpass=f=110:w=30,');
+    return v - b;
+  };
+  const refBalance = await balance(reference);
+  const shippedBalance = await balance(finalM4a);
+  const drift = shippedBalance - refBalance;
+  notes.push(`voice-to-bed: ${refBalance.toFixed(2)} dB in a mix with exactly one 1 dB trim, ` +
+    `${shippedBalance.toFixed(2)} dB in the shipped mix (drift ${drift.toFixed(2)} dB)`);
+  check('the finished mix trims the voice exactly once, by 1 dB', Math.abs(drift) <= 0.35, `${drift.toFixed(2)} dB of drift`);
 }
 
 if (existsSync(finalM4a)) {

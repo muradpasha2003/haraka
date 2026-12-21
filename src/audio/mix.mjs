@@ -44,7 +44,9 @@ export function mixWithMusic({ voice, music, out, totalMs, musicGain = 0.32, duc
   const dur = (totalMs / 1000).toFixed(3);
   const filter = [
     `[1:a]volume=${musicGain},aloop=loop=-1:size=2e9,atrim=0:${dur},aresample=48000[bed]`,
-    `[0:a]aresample=48000,volume=${VOICE_TRIM_DB}dB,asplit=2[voice][sc]`,
+    // the voice track arrives already trimmed by buildVoiceTrack; a second
+    // volume here would make the trim 2 dB while the code documents 1
+    `[0:a]aresample=48000,asplit=2[voice][sc]`,
     `[bed][sc]sidechaincompress=threshold=${duck.threshold}:ratio=${duck.ratio}:attack=${duck.attack}:release=${duck.release}[ducked]`,
     `[ducked][voice]amix=inputs=2:normalize=0:duration=first:dropout_transition=0,` +
       `loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]`
