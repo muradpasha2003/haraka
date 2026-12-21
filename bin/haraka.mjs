@@ -10,7 +10,9 @@ import { spawnSync } from 'node:child_process';
 import { buildHtml, readSpec, timing, duration } from '../src/scene.mjs';
 import { SIZES, THEMES } from '../src/themes.mjs';
 import { openScene, runGates, renderFrames, encode, resolveChrome } from '../src/render.mjs';
-import { checkSpec, checkWriting, checkNumbers, checkAudio, checkMotion } from '../src/gates/index.mjs';
+import { checkSpec, checkWriting, checkNumbers, checkAudio, checkMotion, checkHookSelf, checkHookWords, checkBrand, checkCta, checkLength, checkSentences, checkBeatImages } from '../src/gates/index.mjs';
+import { checkFrameZero, checkStaticHold, checkTextHold, checkCaptionOnset, probeStrip } from '../src/gates/film.mjs';
+import { checkTruePeak, checkLra, checkMono, checkBassRoll } from '../src/gates/audio.mjs';
 import { synthLine, VOICES, MODEL } from '../src/audio/tts.mjs';
 import { pcmToWav } from '../src/audio/wav.mjs';
 import { buildVoiceTrack, mixWithMusic, musicOnly, measureLevel } from '../src/audio/mix.mjs';
@@ -50,11 +52,27 @@ async function gatePage(spec) {
     ...checkWriting(spec).map((v) => ({ gate: 'writing', ...v })),
     ...checkNumbers(spec).map((v) => ({ gate: 'numbers', ...v })),
     ...checkAudio(spec, specPath).map((v) => ({ gate: 'audio', ...v })),
-    ...checkMotion(spec).map((v) => ({ gate: 'motion', ...v }))];
+    ...checkMotion(spec).map((v) => ({ gate: 'motion', ...v })),
+    ...checkHookSelf(spec).map((v) => ({ gate: 'writing', ...v })),
+    ...checkHookWords(spec).map((v) => ({ gate: 'writing', ...v })),
+    ...checkBrand(spec).map((v) => ({ gate: 'writing', ...v })),
+    ...checkCta(spec).map((v) => ({ gate: 'writing', ...v })),
+    ...checkLength(spec).map((v) => ({ gate: 'writing', ...v })),
+    ...checkSentences(spec).map((v) => ({ gate: 'writing', ...v })),
+    ...checkBeatImages(spec).map((v) => ({ gate: 'motion', ...v })),
+    ...checkTextHold(spec).map((v) => ({ gate: 'motion', ...v })),
+    ...checkCaptionOnset(spec, join(dirname(resolve(specPath)), spec.voice_dir || 'assets/voice')).map((v) => ({ gate: 'motion', ...v }))];
   if (sv.length) fail(sv);
   const { browser, page } = await openScene(spec);
   const gv = await runGates(page, spec);
   if (gv.length) { await browser.close(); fail(gv); }
+  // pixel gates: measured on a real probe strip, not on the template's intent
+  const { frames, fps, ground } = await probeStrip(page, spec, 4);
+  const pv = [
+    ...checkFrameZero(frames, ground).map((v) => ({ gate: 'motion', ...v })),
+    ...checkStaticHold(frames, fps).map((v) => ({ gate: 'motion', ...v }))
+  ];
+  if (pv.length) { await browser.close(); fail(pv); }
   return { browser, page };
 }
 
@@ -104,6 +122,21 @@ const commands = {
     console.log(`  ${out}${existsSync(audioPath) ? ' (+audio)' : ' (silent)'}`);
   },
 
+  async probe() {
+    // pixel gates only: what the frames actually look like, independent of the
+    // static rules that may be failing for other reasons
+    const spec = loadSpec(specPath);
+    const { browser, page } = await openScene(spec);
+    const { frames, fps, ground } = await probeStrip(page, spec, 4);
+    await browser.close();
+    const v = [
+      ...checkFrameZero(frames, ground).map((x) => ({ gate: 'motion', ...x })),
+      ...checkStaticHold(frames, fps).map((x) => ({ gate: 'motion', ...x }))
+    ];
+    if (v.length) fail(v, 'pixel gates failed');
+    console.log(`✓ pixel gates passed · ${frames.length} probe frames at ${fps}fps`);
+  },
+
   async encode() {
     const spec = loadSpec(specPath);
     const fps = spec.fps || 30;
@@ -151,6 +184,13 @@ const commands = {
     const out = join(outDir, 'audio.m4a');
     if (music) mixWithMusic({ voice: voiceTrack, music, out, totalMs: total });
     else musicOnly({ music: voiceTrack, out, totalMs: total, musicGain: 1 });
+    const av = [
+      ...checkTruePeak(out).map((v) => ({ gate: 'audio', ...v })),
+      ...checkLra(out).map((v) => ({ gate: 'audio', ...v })),
+      ...checkMono(out).map((v) => ({ gate: 'audio', ...v })),
+      ...(music ? checkBassRoll(music, join(outDir, 'bed.wav')).map((v) => ({ gate: 'audio', ...v })) : [])
+    ];
+    if (av.length) fail(av, 'audio gates failed');
     const lvl = measureLevel(out);
     console.log(`✓ audio · ${segments.length} lines · voice ${voice} · ${music ? 'ducked under music' : 'no music'}`);
     console.log(`  ${out} · mean ${lvl.mean} dB · peak ${lvl.max} dB`);
@@ -218,6 +258,7 @@ if (!run) {
   haraka encode <script.json>   encode already-rendered frames into the MP4
   haraka audio <script.json>    Gemini TTS per beat + music ducking -> audio.m4a
   haraka voice-test             generate the fixed test line for the leaderboard
+  haraka probe <script.json>    pixel gates only: frame 0, static holds
   haraka prove                  break each rule on purpose and assert the gate fails`);
   process.exit(cmd ? 1 : 0);
 }

@@ -1,6 +1,6 @@
 import { AUDIT } from './arabic.mjs';
 import { checkMotion } from './motion.mjs';
-import { checkWriting, checkNumbers } from './writing.mjs';
+import { checkWriting, checkNumbers, checkHookSelf, checkHookWords, checkBrand, checkCta, checkLength, checkSentences, checkBeatImages } from './writing.mjs';
 
 export function checkSpec(spec) {
   const v = [];
@@ -36,4 +36,4 @@ export function checkAudio(spec, specPath) {
   return v;
 }
 
-export { AUDIT, checkWriting, checkNumbers, checkMotion };
+export { AUDIT, checkWriting, checkNumbers, checkMotion, checkHookSelf, checkHookWords, checkBrand, checkCta, checkLength, checkSentences, checkBeatImages };

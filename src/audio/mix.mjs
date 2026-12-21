@@ -43,10 +43,13 @@ export function buildVoiceTrack({ segments, out, totalMs }) {
 export function mixWithMusic({ voice, music, out, totalMs, musicGain = 0.32, duck = DUCK }) {
   const dur = (totalMs / 1000).toFixed(3);
   const filter = [
-    `[1:a]volume=${musicGain},aloop=loop=-1:size=2e9,atrim=0:${dur},aresample=48000[bed]`,
-    // the voice track arrives already trimmed by buildVoiceTrack; a second
-    // volume here would make the trim 2 dB while the code documents 1
-    `[0:a]aresample=48000,asplit=2[voice][sc]`,
+    // phones reproduce nothing useful below ~180 Hz and that energy muddies the
+    // mid-range; the 2.5 kHz dip keeps the music out of the consonants
+    `[1:a]volume=${musicGain},highpass=f=180,equalizer=f=2500:width_type=h:w=1200:g=-2.5,aloop=loop=-1:size=2e9,atrim=0:${dur},aresample=48000[bed]`,
+    // voice: high-pass under the fundamental, +3 dB presence where Arabic
+    // consonants live (2-4 kHz). No volume here: buildVoiceTrack already applied
+    // the -1 dB trim, and a second one would make it 2 dB while the docs say 1.
+    `[0:a]highpass=f=90,equalizer=f=3000:width_type=h:w=1500:g=3,aresample=48000,asplit=2[voice][sc]`,
     `[bed][sc]sidechaincompress=threshold=${duck.threshold}:ratio=${duck.ratio}:attack=${duck.attack}:release=${duck.release}[ducked]`,
     `[ducked][voice]amix=inputs=2:normalize=0:duration=first:dropout_transition=0,` +
       `loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]`

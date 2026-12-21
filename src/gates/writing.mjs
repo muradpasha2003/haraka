@@ -77,3 +77,104 @@ export function checkNumbers(spec) {
 }
 
 export const ROLES_REF = ROLES;
+
+/* ---- v2 rules, from the short-form playbook ---------------------------- */
+
+const diacritics = (s = '') => String(s).replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
+const words = (s = '') => diacritics(s).trim().split(/\s+/).filter(Boolean);
+
+const SELF = ['إحنا', 'احنا', 'عندنا', 'بنعمل', 'إحنا بنعمل'];
+const GREET = ['أهلا', 'اهلا', 'مرحبا', 'السلام'];
+
+/* 4. writing/hook-no-self */
+export function checkHookSelf(spec) {
+  const b = spec.beats?.[0];
+  if (!b) return [];
+  const hay = `${b.text || ''} ${b.say || ''}`;
+  const brand = spec.brand || '';
+  const hit = SELF.find((w) => hay.includes(w)) || (brand && hay.includes(brand));
+  const greet = GREET.find((w) => (b.text || '').trim().startsWith(w));
+  if (hit || greet) {
+    return [{ rule: 'writing/hook-no-self',
+      detail: `hook talks about us; the hook must be about the viewer or the content${hit ? ` (found "${hit}")` : ''}${greet ? ` (greeting "${greet}")` : ''}` }];
+  }
+  return [];
+}
+
+/* 5. writing/hook-word-count: at most 7 words, fully readable at 900ms. */
+export function checkHookWords(spec) {
+  const b = spec.beats?.[0];
+  if (!b) return [];
+  const n = words(b.text).length;
+  const v = [];
+  if (n > 7) v.push({ rule: 'writing/hook-word-count', detail: `hook is ${n} words; 7 is the ceiling for a frame read in under a second` });
+  return v;
+}
+
+/* 6. writing/brand-twice */
+export function checkBrand(spec) {
+  const brand = spec.brand;
+  if (!brand) return [];
+  const beats = spec.beats || [];
+  const hits = [];
+  let t = 0;
+  for (const b of beats) {
+    if ((b.text || '').includes(brand) || (b.kicker || '').includes(brand)) hits.push({ start: t, dur: b.dur });
+    t += b.dur;
+  }
+  const total = beats.reduce((a, b) => a + b.dur, 0);
+  const onScreen = hits.reduce((a, h) => a + h.dur, 0);
+  const first = hits.length ? hits[0].start : null;
+  const ok = hits.length >= 2 && first <= 5000 && onScreen <= total * 0.25;
+  if (ok) return [];
+  return [{ rule: 'writing/brand-twice',
+    detail: `brand appears ${hits.length} times, first at ${first ?? 'never'}ms; needs 2+ with the first inside 5s and under 25% of duration` }];
+}
+
+/* 7. writing/cta-spoken */
+export function checkCta(spec) {
+  const last = spec.beats?.[spec.beats.length - 1];
+  if (!last) return [];
+  const cta = (last.cta || '').trim();
+  const spoken = (last.say || '').includes(cta) && cta.length > 0;
+  if (spoken) return [];
+  return [{ rule: 'writing/cta-spoken', detail: 'no spoken call to action; the last beat must ask for something out loud' }];
+}
+
+/* 8. writing/length-default */
+export function checkLength(spec) {
+  const total = (spec.beats || []).reduce((a, b) => a + b.dur, 0);
+  if (total <= 32000) return [];
+  if (typeof spec.long_form_reason === 'string' && spec.long_form_reason.trim()) return [];
+  return [{ rule: 'writing/length-default', detail: `film is ${total}ms; default ceiling is 32s, set long_form_reason to override` }];
+}
+
+/* 11. writing/sentence-length: at most 12 words, and 2.0-3.0 words per second. */
+export function checkSentences(spec) {
+  const v = [];
+  (spec.beats || []).forEach((b, i) => {
+    if (!b.say) return;
+    const n = words(b.say).length;
+    if (n > 12) v.push({ rule: 'writing/sentence-length', beat: i, detail: `beat ${i} says ${n} words in one breath; 12 is the ceiling` });
+    const wps = n / (b.dur / 1000);
+    if (wps < 2.0 || wps > 3.0) {
+      v.push({ rule: 'writing/sentence-length', beat: i,
+        detail: `beat ${i} speaks at ${Math.round(wps * 60)} wpm; allowed 120-180 wpm equivalent (2.0-3.0 words/s)` });
+    }
+  });
+  return v;
+}
+
+/* 3. motion/beat-has-image: type alone is allowed only on the turn. */
+export function checkBeatImages(spec) {
+  const beats = spec.beats || [];
+  const v = [];
+  beats.forEach((b, i) => {
+    const last = i === beats.length - 1;
+    if (last && b.role === 'turn') return;
+    if (!b.image && !b.human) {
+      v.push({ rule: 'motion/beat-has-image', beat: i, detail: `beat ${i} has no image; type alone is allowed only on the turn` });
+    }
+  });
+  return v;
+}
