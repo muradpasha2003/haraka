@@ -145,6 +145,64 @@ the mixer, not of the synthesiser.
 Not proven at all: anything about how a film performs once it is posted. The
 writing layer is built from one teardown, not from a sample.
 
+## Closing the last gap
+
+One call is still unproven: the live request. It takes a key and two commands.
+
+1. Make a key at https://aistudio.google.com/apikey. The free tier is enough:
+   Gemini 2.5 Flash TTS is listed as free of charge for input and output, and no
+   billing account is needed. Free-tier prompts are used to improve Google's
+   products, so treat the key as one for public content only.
+
+2. Export it into the shell that runs haraka. Do not commit it, and do not paste
+   it into an issue:
+
+   ```sh
+   export GEMINI_API_KEY='...'
+   ```
+
+3. Prove the call on the fixed test line before spending a film on it:
+
+   ```sh
+   node bin/haraka.mjs voice-test --voice Sadaltager
+   ```
+
+   Success prints
+   `✓ sample: voice/samples/gemini-2.5-flash-preview-tts__Sadaltager__<stamp>.wav`
+   and leaves a WAV that is 24 kHz mono 16-bit and a few seconds long. Listen to
+   it before you trust it: a silent file means the call went through and the
+   audio did not.
+
+4. Then a whole film's audio:
+
+   ```sh
+   node bin/haraka.mjs audio films/<slug>/script.json
+   ```
+
+   Success prints
+
+   ```
+   ✓ audio · N lines · voice Sadaltager · ducked under music
+     .../out/audio.m4a · mean -1x dB · peak -1.5 dB or lower
+   ```
+
+   and writes one WAV per spoken beat under `out/voice/`, plus `out/audio.m4a`.
+
+When it fails, the error says which failure it is and nothing is written:
+
+- `Gemini TTS 429:` rate limit or quota. Google's free tier allows 100,000
+  tokens per minute for this model; the per-day cap and the exact RPM for your
+  project are on the rate-limits page and in AI Studio. Wait for the window to
+  reset (daily quotas reset at midnight Pacific) instead of retrying in a loop.
+- `Gemini TTS 400 ... API_KEY_INVALID` the key is wrong or has been revoked.
+- `Gemini TTS 403` the key's project cannot use this model.
+- `Gemini TTS 404` the model name has moved; score the replacement with
+  `haraka voice-test` and update `MODEL` in `src/audio/tts.mjs`.
+- `GEMINI_API_KEY is not set` the export did not reach the process.
+
+`haraka doctor` prints whether the key reached the process. Check that line
+first when a run behaves as if no key exists.
+
 ## License
 
 MIT. Fonts: Alexandria, SIL Open Font License, subset and inlined.
