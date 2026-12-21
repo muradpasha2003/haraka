@@ -3,6 +3,15 @@
 One entry per thing that broke, dated, with what it looked like and what fixed
 it. This file is the point of the repo: the code is replaceable, this is not.
 
+**The honest state, 2026-12-21.** The first evening produced five defects and the
+build caught none of them. A silent ending, a number on screen that contradicted
+its own voice line, a dangling dash, a counter that stalled, a subtitle that
+arrived early: every one was found by a person looking at pixels or by measuring
+audio. The gates catch what we already knew to look for. They will keep missing
+what we have not learned yet, and the only fix is to look at the output every
+time and write down what we see. A gate added after the fact is worth having. It
+is not evidence that the next film is correct.
+
 ---
 
 ## 2026-12-21
@@ -111,6 +120,14 @@ A counter over a stretched beat used `outExpo`, which reaches 80% of its value i
 the first fifth of the time and then crawls. It read as "stuck at ٣٠٠". Counting
 with `outCubic` inside the first 2.2 seconds and holding on the real figure is
 deliberate; crawling is not.
+
+### The subtitle arrives before the sentence
+
+A subtitle appeared on the first frame of the beat while the voice was still on
+its opening words. Nothing was broken; the caption was simply timed to the beat
+instead of to the clip. With the convention that a spoken beat is its clip plus a
+500ms tail, the clip midpoint is `(dur - 500) / 2`, and that is where a subtitle
+belongs.
 
 ### A silent beat is the failure an agent never sees
 

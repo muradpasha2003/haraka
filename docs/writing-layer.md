@@ -58,6 +58,13 @@ The gate requires the last beat to be the turn.
 - A title line over 64 characters is rejected: at this type size it wraps into
   something nobody reads.
 
+## Timing convention
+
+A spoken beat lasts its clip plus a 500ms tail. Set `dur` from the measured clip
+(`ffprobe -show_entries format=duration`), never from a guess: the film follows
+the voice, not the other way round. Subtitle entrances are placed at the clip
+midpoint, `(dur - 500) / 2`, so the caption lands with the sentence.
+
 ## Screen text and spoken text are different objects
 
 Every beat has `text` (what is on screen) and `say` (what the voice says). Keep
