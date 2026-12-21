@@ -121,6 +121,22 @@ the first fifth of the time and then crawls. It read as "stuck at ٣٠٠". Count
 with `outCubic` inside the first 2.2 seconds and holding on the real figure is
 deliberate; crawling is not.
 
+### A frontmatter colon that nobody parsed
+
+`SKILL.md` shipped with a `description:` line containing a colon. It rendered
+fine on GitHub and broke every YAML parser: `mapping values are not allowed here,
+line 2, column 163`. Nothing in the build read the frontmatter, so nothing
+failed. A skill whose header will not parse is a skill no agent can load.
+
+**Rule:** every markdown frontmatter is parsed by a real parser in `npm test` and
+in CI. `test/frontmatter.mjs`.
+
+### The first half second is a gate now
+
+A template that holds still when the film starts loses the viewer before the
+first word. It is now checked on the template's own animation list: every beat
+needs motion that begins inside its first 500ms. Gate: `motion/opening`.
+
 ### The subtitle arrives before the sentence
 
 A subtitle appeared on the first frame of the beat while the voice was still on

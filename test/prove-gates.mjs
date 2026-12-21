@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { openScene, runGates } from '../src/render.mjs';
 import { AUDIT } from '../src/gates/arabic.mjs';
 import { checkWriting, checkNumbers } from '../src/gates/writing.mjs';
+import { checkMotion } from '../src/gates/motion.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMO = join(ROOT, 'examples/demo/script.json');
@@ -80,6 +81,13 @@ export async function proveAll() {
     spec.beats[4].say = 'المشكلة مش في الفيديو، المشكلة في أول تمنية وأربعين جزء من الثانية';
     const v = checkNumbers(spec);
     rows.push({ gate: 'numbers', rule: 'writing/number-unspoken', what: 'screen has a figure, voice has none', caught: v.some((x) => x.rule === 'writing/number-unspoken'), n: v.length });
+  }
+
+  // motion: a template that holds still for the first half second
+  {
+    const spec = load();
+    const v = checkMotion(spec, () => [{ sel: '.head', start: 900, dur: 400, from: { opacity: 0 }, to: { opacity: 1 } }]);
+    rows.push({ gate: 'motion', rule: 'motion/opening', what: 'first motion at 900ms instead of inside 500ms', caught: v.some((x) => x.rule === 'motion/opening'), n: v.length });
   }
 
   const pad = (s, n) => String(s).padEnd(n);

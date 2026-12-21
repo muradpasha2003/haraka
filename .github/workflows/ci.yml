@@ -1,0 +1,26 @@
+name: gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - name: environment
+        run: node bin/haraka.mjs doctor
+      - name: skill frontmatter parses
+        run: node test/frontmatter.mjs
+      - name: every gate blocks a broken render
+        run: node bin/haraka.mjs prove
+      - name: the demo passes every gate
+        run: node bin/haraka.mjs build examples/demo/script.json
+      - name: the duck is measured, not assumed
+        run: node test/audio-ducking.mjs

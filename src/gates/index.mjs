@@ -1,4 +1,5 @@
 import { AUDIT } from './arabic.mjs';
+import { checkMotion } from './motion.mjs';
 import { checkWriting, checkNumbers } from './writing.mjs';
 
 export function checkSpec(spec) {
@@ -35,4 +36,4 @@ export function checkAudio(spec, specPath) {
   return v;
 }
 
-export { AUDIT, checkWriting, checkNumbers };
+export { AUDIT, checkWriting, checkNumbers, checkMotion };

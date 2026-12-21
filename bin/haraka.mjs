@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { buildHtml, readSpec, timing, duration } from '../src/scene.mjs';
 import { SIZES, THEMES } from '../src/themes.mjs';
 import { openScene, runGates, renderFrames, encode } from '../src/render.mjs';
-import { checkSpec, checkWriting, checkNumbers, checkAudio } from '../src/gates/index.mjs';
+import { checkSpec, checkWriting, checkNumbers, checkAudio, checkMotion } from '../src/gates/index.mjs';
 import { synthLine, VOICES, MODEL } from '../src/audio/tts.mjs';
 import { pcmToWav } from '../src/audio/wav.mjs';
 import { buildVoiceTrack, mixWithMusic, musicOnly, measureLevel } from '../src/audio/mix.mjs';
@@ -49,7 +49,8 @@ async function gatePage(spec) {
   const sv = [...checkSpec(spec),
     ...checkWriting(spec).map((v) => ({ gate: 'writing', ...v })),
     ...checkNumbers(spec).map((v) => ({ gate: 'numbers', ...v })),
-    ...checkAudio(spec, specPath).map((v) => ({ gate: 'audio', ...v }))];
+    ...checkAudio(spec, specPath).map((v) => ({ gate: 'audio', ...v })),
+    ...checkMotion(spec).map((v) => ({ gate: 'motion', ...v }))];
   if (sv.length) fail(sv);
   const { browser, page } = await openScene(spec);
   const gv = await runGates(page, spec);

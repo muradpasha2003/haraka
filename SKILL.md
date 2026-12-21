@@ -1,6 +1,11 @@
 ---
 name: haraka
-description: Produce an Arabic-first motion-graphics MP4 from a topic. Use for any vertical video, promo, explainer or announcement that must look right in Arabic: joined letters, right-to-left layout, timed animation and a synced Egyptian Arabic voiceover. The gates fail the build on broken Arabic, so the output is correct or it does not render.
+description: >-
+  Produce an Arabic-first motion-graphics MP4 from a topic. Use for any vertical
+  video, promo, explainer or announcement that must look right in Arabic: joined
+  letters, right-to-left layout, timed animation and a synced Egyptian Arabic
+  voiceover. The gates fail the build on broken Arabic, so the output is correct
+  or it does not render.
 ---
 
 # haraka

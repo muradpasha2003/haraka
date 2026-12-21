@@ -24,13 +24,28 @@ seeks it to an exact millisecond per frame and screenshots it, ffmpeg encodes th
 frames. A 14.6 second 1080x1920 film is 438 frames and renders in about 40
 seconds on one core, identically on every run.
 
+## Requirements
+
+- Node 20 or newer
+- ffmpeg on the path
+- Google Chrome (the renderer drives it through playwright-core)
+- `GEMINI_API_KEY` for voice. Without it everything renders except the spoken
+  lines, and the build refuses a beat that promises audio it cannot produce.
+  The key is a Google AI Studio key for the Gemini API; set it in the
+  environment, never in the repo.
+
 ## Quickstart
 
 ```bash
 npm install
 node bin/haraka.mjs doctor
+export GEMINI_API_KEY=...            # only needed for the voice
+node bin/haraka.mjs audio examples/demo/script.json
 node bin/haraka.mjs render examples/demo/script.json
 ```
+
+`npm test` runs the whole check set the way CI does: frontmatter parsing, all
+fifteen gate-breakage cases, the demo build, and the audio duck measurement.
 
 Output: `examples/demo/out/demo.mp4`.
 
@@ -101,12 +116,21 @@ LEARNINGS.md          one dated entry per thing that broke and what fixed it
 
 ## What is proven, and what is not
 
-Proven here, on this machine: the pipeline end to end, the gates blocking twelve
-rules, a 1080x1920 render, the audio mix and its ducking depth.
+Proven, by running it: the pipeline end to end, the gates blocking fifteen rules,
+a 1080x1920 render, the voice trim, the ducking depth, and the mix levels. CI
+runs the same checks on a clean runner on every push.
 
-Not proven here: a live Gemini TTS call. That needs `GEMINI_API_KEY`; the code
-path is written and the mixer is measured, but no key was available when this was
-built. Everything else runs without it.
+Proven, but not by haraka itself: the audio in the demo film. Its five spoken
+lines were generated with Gemini TTS outside this repo and dropped in with
+`--voice-dir`, because no `GEMINI_API_KEY` was available in the environment where
+the repo was built. `src/audio/tts.mjs` is the same request path, written against
+the same model and voices, but it has not been executed against the live API from
+inside haraka. Until someone runs `haraka audio` with a key and gets a finished
+film, treat the TTS call as unexercised code and the demo's audio as evidence of
+the mixer, not of the synthesiser.
+
+Not proven at all: anything about how a film performs once it is posted. The
+writing layer is built from one teardown, not from a sample.
 
 ## License
 
