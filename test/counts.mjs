@@ -22,11 +22,25 @@ const rules = [...out.matchAll(/^ {2}([a-z][a-z0-9-]*\/[a-z0-9-]+|[a-z][a-z0-9-]
 const unique = [...new Set(rules)];
 
 const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
-const stated = /(\d+) rules/.exec(readme);
 const problems = [];
 
-if (!stated) problems.push('README states no rule count');
-else if (Number(stated[1]) !== enforced) problems.push(`README says ${stated[1]} rules, the build enforces ${enforced}`);
+// every rule the gates section names, counted from the page itself
+const section = readme.slice(readme.indexOf('## The gates'), readme.indexOf('## Audio'));
+// rule names are the first cell of a table row; prose mentions of `rtl` or
+// `letter-spacing` are not rules
+const named = [...new Set([...section.matchAll(/^\| `([a-z][a-z0-9-]*(?:\/[a-z0-9-]+)?)` \|/gm)].map((m) => m[1]))];
+
+const statedTotal = /(\d+) rules in total/.exec(readme);
+if (!statedTotal) problems.push('README states no total rule count');
+else if (Number(statedTotal[1]) !== named.length) {
+  problems.push(`README says ${statedTotal[1]} rules in total but lists ${named.length}`);
+}
+
+const statedProven = /breaks (\d+) of them/.exec(readme);
+if (!statedProven) problems.push('README states no proven-case count');
+else if (Number(statedProven[1]) !== enforced) {
+  problems.push(`README says prove breaks ${statedProven[1]}, prove runs ${enforced}`);
+}
 
 const missing = unique.filter((r) => !readme.includes(r));
 if (missing.length) problems.push(`README never mentions: ${missing.join(', ')}`);
@@ -41,4 +55,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log(`✓ README matches the build: ${enforced} rules, all named, ${unique.length} distinct rules listed`);
+console.log(`✓ README matches the build: ${named.length} rules listed, ${enforced} of them proven by breaking`);

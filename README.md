@@ -62,9 +62,9 @@ the words do not do their job.
 
 ## The gates
 
-Every check below fails the build. `node bin/haraka.mjs prove` breaks each one on
-purpose and asserts that it fires: 21 rules, 21 blocked. A test keeps this page
-honest, so the number here cannot drift from the number the build enforces.
+Every check below fails the build: 35 rules in total. `node bin/haraka.mjs prove`
+breaks 21 of them on purpose and asserts that each one fires, and a test keeps
+this page honest so neither number can drift from the code.
 
 **Arabic, measured on the live page**
 
@@ -162,7 +162,7 @@ LEARNINGS.md          one dated entry per thing that broke and what fixed it
 
 ## What is proven, and what is not
 
-Proven, by running it: the pipeline end to end, the gates blocking 21 rules,
+Proven, by running it: the pipeline end to end, 35 gates in the build with 21 of them broken on purpose to prove they fire,
 a 1080x1920 render, the voice trim, the ducking depth, and the mix levels. CI
 runs the same checks on a clean runner on every push.
 
