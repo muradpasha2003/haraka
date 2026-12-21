@@ -1,0 +1,12 @@
+{
+  "why": "The demo is a real 29 second film that passed every gate we had on the night it shipped. It is kept in the repo as the fixture that fails, because a demo which passes everything proves nothing. If this list changes, either a gate got better (add the rule here, and say what it caught) or a gate went soft (do not delete the rule to make CI green).",
+  "command": "build",
+  "total": 18,
+  "rules": {
+    "writing/sentence-length": 5,
+    "motion/caption-onset": 5,
+    "motion/beat-has-image": 4,
+    "motion/text-hold": 3,
+    "writing/cta-spoken": 1
+  }
+}
