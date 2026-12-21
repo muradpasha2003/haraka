@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { buildHtml, readSpec, timing, duration } from '../src/scene.mjs';
 import { SIZES, THEMES } from '../src/themes.mjs';
-import { openScene, runGates, renderFrames, encode } from '../src/render.mjs';
+import { openScene, runGates, renderFrames, encode, resolveChrome } from '../src/render.mjs';
 import { checkSpec, checkWriting, checkNumbers, checkAudio, checkMotion } from '../src/gates/index.mjs';
 import { synthLine, VOICES, MODEL } from '../src/audio/tts.mjs';
 import { pcmToWav } from '../src/audio/wav.mjs';
@@ -65,8 +65,8 @@ const commands = {
     checks.push(['node', node, parseInt(node) >= 20]);
     const ff = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
     checks.push(['ffmpeg', (ff.stdout || '').split('\n')[0].slice(0, 40), ff.status === 0]);
-    const chrome = process.env.CHROME_PATH || '/usr/bin/google-chrome';
-    checks.push(['chrome', chrome, existsSync(chrome)]);
+    const chrome = resolveChrome();
+    checks.push(['chrome', chrome || 'NOT FOUND (set CHROME_PATH)', Boolean(chrome)]);
     for (const f of ['Alexandria-Arabic-400.woff2', 'Alexandria-Latin-400.woff2']) {
       checks.push([`font ${f}`, existsSync(join(ROOT, 'fonts', f)) ? 'present' : 'MISSING', existsSync(join(ROOT, 'fonts', f))]);
     }

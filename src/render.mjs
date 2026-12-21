@@ -8,7 +8,26 @@ import { join } from 'node:path';
 import { buildHtml, timing, duration } from './scene.mjs';
 import { AUDIT } from './gates/arabic.mjs';
 
-const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
+/* Chrome lives in a different place on every image: /usr/bin/google-chrome on a
+   developer box, google-chrome-stable or chromium on CI. Resolve it once instead
+   of hard-coding one path and discovering the difference in CI. */
+const CANDIDATES = [
+  process.env.CHROME_PATH,
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/opt/google/chrome/chrome'
+].filter(Boolean);
+
+export function resolveChrome() {
+  for (const p of CANDIDATES) if (existsSync(p)) return p;
+  try {
+    const p = chromium.executablePath();
+    if (p && existsSync(p)) return p;
+  } catch {}
+  return null;
+}
 
 export function ffmpeg(args, opts = {}) {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { encoding: 'utf8', ...opts });
@@ -18,8 +37,10 @@ export function ffmpeg(args, opts = {}) {
 
 export async function openScene(spec) {
   const html = buildHtml(spec);
+  const chrome = resolveChrome();
+  if (!chrome) throw new Error('no Chrome found; set CHROME_PATH or install google-chrome / chromium');
   const browser = await chromium.launch({
-    executablePath: CHROME,
+    executablePath: chrome,
     args: ['--force-color-profile=srgb', '--hide-scrollbars', '--font-render-hinting=none',
       '--disable-lcd-text', '--allow-file-access-from-files', '--disable-dev-shm-usage']
   });
