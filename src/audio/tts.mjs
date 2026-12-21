@@ -5,6 +5,9 @@
    champion whenever a new model appears. */
 
 export const MODEL = 'gemini-2.5-flash-preview-tts';
+/* The endpoint is overridable so the synthesiser can be exercised against a
+   local stub (test/audio-stub.mjs). In production the default stands. */
+export const API_BASE = 'https://generativelanguage.googleapis.com';
 export const VOICES = {
   Sadaltager: { label: 'عم/مدرس', note: 'أثقل وأبطأ، بيدي وزن للكلام', default: true },
   Zubenelgenubi: { label: 'صاحبك بيشرحلك', note: 'أسرع وأقرب' },
@@ -15,9 +18,9 @@ const STYLE = (voice) =>
   `اقرأ النص ده بصوت ${VOICES[voice]?.label || 'مصري'}، بلهجة مصرية عامية طبيعية زي حد بيتكلم مع صاحبه، ` +
   `مش فصحى ومش قراءة أخبار. خلي الإيقاع طبيعي والوقفات في مكانها. النص: `;
 
-export async function synthLine(text, { voice = 'Sadaltager', model = MODEL, apiKey = process.env.GEMINI_API_KEY, style = '' } = {}) {
+export async function synthLine(text, { voice = 'Sadaltager', model = MODEL, apiKey = process.env.GEMINI_API_KEY, style = '', apiBase = process.env.GEMINI_API_BASE || API_BASE } = {}) {
   if (!apiKey) throw new Error('GEMINI_API_KEY is not set; `haraka voice` needs it (the render and the gates do not)');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const url = `${apiBase.replace(/\/+$/, '')}/v1beta/models/${model}:generateContent?key=${apiKey}`;
   const body = {
     contents: [{ parts: [{ text: (style || STYLE(voice)) + text }] }],
     generationConfig: {

@@ -120,6 +120,13 @@ Proven, by running it: the pipeline end to end, the gates blocking fifteen rules
 a 1080x1920 render, the voice trim, the ducking depth, and the mix levels. CI
 runs the same checks on a clean runner on every push.
 
+Proven against a stub of the Gemini endpoint (`test/audio-stub.mjs`): the
+synthesiser itself. The test stands a local server in front of `haraka audio`
+with the same request and response shape, then asserts the request the code
+sends, the WAV it writes, the 1 dB trim, the duck under the line, and a
+broadcast-level mix. That proves the code path; only a live request can prove
+Gemini accepts it.
+
 Proven, but not by haraka itself: the audio in the demo film. Its five spoken
 lines were generated with Gemini TTS outside this repo and dropped in with
 `--voice-dir`, because no `GEMINI_API_KEY` was available in the environment where
