@@ -13,6 +13,7 @@ import { openScene, runGates, renderFrames, encode, resolveChrome } from '../src
 import { checkSpec, checkWriting, checkNumbers, checkAudio, checkMotion, checkHookSelf, checkHookWords, checkBrand, checkCta, checkLength, checkSentences, checkBeatImages } from '../src/gates/index.mjs';
 import { checkFrameZero, checkStaticHold, checkTextHold, checkCaptionOnset, probeStrip } from '../src/gates/film.mjs';
 import { checkTruePeak, checkLra, checkMono, checkBassRoll } from '../src/gates/audio.mjs';
+import { checkPhoneTest, checkVariantSet, checkMetrics } from '../src/gates/release.mjs';
 import { synthLine, VOICES, MODEL } from '../src/audio/tts.mjs';
 import { pcmToWav } from '../src/audio/wav.mjs';
 import { buildVoiceTrack, mixWithMusic, musicOnly, measureLevel } from '../src/audio/mix.mjs';
@@ -70,7 +71,7 @@ async function gatePage(spec) {
   const { frames, fps, ground } = await probeStrip(page, spec, 4);
   const pv = [
     ...checkFrameZero(frames, ground).map((v) => ({ gate: 'motion', ...v })),
-    ...checkStaticHold(frames, fps).map((v) => ({ gate: 'motion', ...v }))
+    ...checkStaticHold(frames, fps, timing(spec)).map((v) => ({ gate: 'motion', ...v }))
   ];
   if (pv.length) { await browser.close(); fail(pv); }
   return { browser, page };
@@ -122,6 +123,17 @@ const commands = {
     console.log(`  ${out}${existsSync(audioPath) ? ' (+audio)' : ' (silent)'}`);
   },
 
+  async 'release-check'() {
+    const spec = loadSpec(specPath);
+    const v = [
+      ...checkPhoneTest(spec).map((x) => ({ gate: 'release', ...x })),
+      ...checkVariantSet(specPath, spec).map((x) => ({ gate: 'release', ...x })),
+      ...checkMetrics(specPath).map((x) => ({ gate: 'release', ...x }))
+    ];
+    if (v.length) fail(v, 'release checks failed');
+    console.log('✓ release checks passed: phone test, variant set, four metrics');
+  },
+
   async probe() {
     // pixel gates only: what the frames actually look like, independent of the
     // static rules that may be failing for other reasons
@@ -131,7 +143,7 @@ const commands = {
     await browser.close();
     const v = [
       ...checkFrameZero(frames, ground).map((x) => ({ gate: 'motion', ...x })),
-      ...checkStaticHold(frames, fps).map((x) => ({ gate: 'motion', ...x }))
+      ...checkStaticHold(frames, fps, timing(spec)).map((x) => ({ gate: 'motion', ...x }))
     ];
     if (v.length) fail(v, 'pixel gates failed');
     console.log(`✓ pixel gates passed · ${frames.length} probe frames at ${fps}fps`);
@@ -259,6 +271,7 @@ if (!run) {
   haraka audio <script.json>    Gemini TTS per beat + music ducking -> audio.m4a
   haraka voice-test             generate the fixed test line for the leaderboard
   haraka probe <script.json>    pixel gates only: frame 0, static holds
+  haraka release-check <json>   phone test, three variants, four metrics
   haraka prove                  break each rule on purpose and assert the gate fails`);
   process.exit(cmd ? 1 : 0);
 }

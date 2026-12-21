@@ -73,19 +73,52 @@ export function checkFrameZero(frames, ground) {
   return [];
 }
 
-/* 2. motion/static-hold — no visual state holds past 3s. */
-export function checkStaticHold(frames, fps) {
+/* 2. motion/static-hold, split by content type.
+   The flat 3s rule came from talking-head short-form and is false for the
+   adhkar/du'a lane: two films measured on 2026-12-21 hold one card for 9 to 11
+   seconds at 585K and 1.66M views, one of them nothing but حديث شريف on black.
+   So a text card may hold as long as its own sentence takes to read twice,
+   capped at 6s; anything with a face, footage or a screen recording still has to
+   change every 3s. Both halves are measured the same way. */
+const WORDS_PER_SECOND = 3.33; // 200 wpm, the slow end of comfortable reading
+
+function wordsIn(beat) {
+  const bits = [beat.text || '', beat.sub || '', beat.heading || '', beat.kicker || '', beat.label || '', ...(beat.items || [])];
+  return bits.join(' ').replace(/[\u064B-\u0652]/g, '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+export function holdLimit(beats, fromMs, toMs) {
+  const covering = beats.filter((b) => b.start < toMs && b.start + b.dur > fromMs);
+  const media = covering.some((b) => b.image || b.human || b.footage || b.screen_recording);
+  if (media) return { limit: 3000, kind: 'media' };
+  const words = covering.reduce((a, b) => a + wordsIn(b), 0);
+  const readTwice = (2 * words) / WORDS_PER_SECOND * 1000;
+  return { limit: Math.min(readTwice, 6000), kind: 'text', words };
+}
+
+export function checkStaticHold(frames, fps, beats = []) {
   const out = [];
-  const runLen = Math.ceil(3 * fps);
+  const runLen = Math.max(2, Math.ceil(3 * fps));
   let run = 1, start = 0;
+  const flagged = new Set();
   for (let i = 1; i < frames.length; i++) {
     const d = diff(frames[i - 1], frames[i]);
     if (d < 0.5) {
       run++;
-      if (run === runLen) {
-        out.push({ rule: 'motion/static-hold',
-          detail: `beat holds a static frame for ${Math.round((run / fps) * 1000)}ms; 3000ms is the ceiling`,
-          at: Math.round((start / fps) * 1000) });
+      const fromMs = Math.round((start / fps) * 1000);
+      const toMs = Math.round((i / fps) * 1000);
+      const { limit, kind, words } = holdLimit(beats, fromMs, toMs);
+      const heldMs = toMs - fromMs;
+      if (heldMs > 1000 && (kind === 'media' || (words || 0) >= 2) && heldMs > limit && !flagged.has(fromMs)) {
+        flagged.add(fromMs);
+        out.push({
+          rule: 'motion/static-hold',
+          at: fromMs,
+          detail: kind === 'media'
+            ? `beat holds a static frame for ${heldMs}ms; 3000ms is the ceiling for footage, a face or a screen recording`
+            : `text card holds ${heldMs}ms; read-twice limit for ${words} words is ${Math.round(limit)}ms (cap 6000)`,
+          measured: { heldMs, limit: Math.round(limit), kind, words }
+        });
       }
     } else { run = 1; start = i; }
   }

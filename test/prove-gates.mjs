@@ -8,6 +8,8 @@ import { openScene, runGates } from '../src/render.mjs';
 import { AUDIT } from '../src/gates/arabic.mjs';
 import { checkWriting, checkNumbers } from '../src/gates/writing.mjs';
 import { checkMotion } from '../src/gates/motion.mjs';
+import { checkFrameZero, checkStaticHold, holdLimit } from '../src/gates/film.mjs';
+import { checkPhoneTest, checkVariantSet, checkMetrics } from '../src/gates/release.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMO = join(ROOT, 'examples/demo/script.json');
@@ -88,6 +90,39 @@ export async function proveAll() {
     const spec = load();
     const v = checkMotion(spec, () => [{ sel: '.head', start: 900, dur: 400, from: { opacity: 0 }, to: { opacity: 1 } }]);
     rows.push({ gate: 'motion', rule: 'motion/opening', what: 'first motion at 900ms instead of inside 500ms', caught: v.some((x) => x.rule === 'motion/opening'), n: v.length });
+  }
+
+  // pixels: an empty frame 0, measured against a ground frame
+  {
+    const W = 96, H = 170;
+    const ground = new Uint8Array(W * H).fill(18);
+    const empty = new Uint8Array(W * H).fill(18);
+    const v = checkFrameZero([empty], ground);
+    rows.push({ gate: 'motion', rule: 'motion/frame-zero', what: 'frame 0 identical to the empty ground', caught: v.some((x) => x.rule === 'motion/frame-zero'), n: v.length });
+  }
+
+  // pixels: a static hold, with different ceilings for a text card and footage
+  {
+    const W = 96, H = 170;
+    const still = new Uint8Array(W * H).fill(18);
+    const frames = Array.from({ length: 40 }, () => still);
+    const textBeats = [{ start: 0, dur: 10000, text: 'كلمة كلمة' }];
+    const mediaBeats = [{ start: 0, dur: 10000, text: 'كلمة كلمة', image: 'shot.jpg' }];
+    const vText = checkStaticHold(frames, 4, textBeats);
+    const vMedia = checkStaticHold(frames, 4, mediaBeats);
+    rows.push({ gate: 'motion', rule: 'motion/static-hold', what: 'text card holds 9s, read-twice limit applies', caught: vText.some((x) => x.rule === 'motion/static-hold' && /text card/.test(x.detail)), n: vText.length });
+    rows.push({ gate: 'motion', rule: 'motion/static-hold', what: 'footage holds 9s, 3000ms ceiling applies', caught: vMedia.some((x) => /footage/.test(x.detail)), n: vMedia.length });
+  }
+
+  // release: the three checks that are not render gates
+  {
+    const spec = JSON.parse(readFileSync(DEMO, 'utf8'));
+    const phone = checkPhoneTest(spec);
+    const variants = checkVariantSet(DEMO, spec);
+    const metrics = checkMetrics(DEMO);
+    rows.push({ gate: 'release', rule: 'audio/phone-test', what: 'no phone test recorded', caught: phone.some((x) => x.rule === 'audio/phone-test'), n: phone.length });
+    rows.push({ gate: 'release', rule: 'data/variant-set', what: 'no family id, no three hooks', caught: variants.some((x) => x.rule === 'data/variant-set'), n: variants.length });
+    rows.push({ gate: 'release', rule: 'data/four-metrics', what: 'no metrics.json', caught: metrics.some((x) => x.rule === 'data/four-metrics'), n: metrics.length });
   }
 
   const pad = (s, n) => String(s).padEnd(n);

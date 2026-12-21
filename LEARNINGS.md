@@ -121,6 +121,29 @@ the first fifth of the time and then crawls. It read as "stuck at ٣٠٠". Count
 with `outCubic` inside the first 2.2 seconds and holding on the real figure is
 deliberate; crawling is not.
 
+### A gate that measured the wrong thing
+
+The first frame-zero rule was the playbook's: top third against bottom third, and
+the share of pixels off the modal colour. It passed our own empty frame 0. The
+measurements were right and the conclusion was wrong: the background gradient put
+48.5% of the frame off the modal value and 4 levels between the thirds, while
+nothing was on screen. A rule about content was measuring the wallpaper.
+
+**Fix:** render a ground frame with every scene element hidden, then count the
+pixels frame 0 puts on top of it. Content is what the film added.
+
+### The 3 second hold rule is true for footage and false for a text card
+
+The flat 3s ceiling came from talking-head short-form. In the adhkar lane two
+films hold a single card for 9 to 11 seconds at 585K and 1.66M views, one of them
+nothing but حديث شريف on black. A genre-wide rule applied to the wrong genre is a
+gate that blocks good work.
+
+**Fix:** two limits by content type. A text card may hold as long as its own
+sentence takes to read twice, capped at 6s; anything with a face, footage or a
+screen recording still changes every 3s. Both halves measured the same way, and
+the failure text says which half broke.
+
 ### A frontmatter colon that nobody parsed
 
 `SKILL.md` shipped with a `description:` line containing a colon. It rendered
