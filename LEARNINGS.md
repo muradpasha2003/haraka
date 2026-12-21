@@ -57,12 +57,28 @@ Gate: `font-loaded`.
 
 ### Gemini TTS arrives already clipped
 
-Measured on all three voices: every clip peaks at exactly 0 dBFS, with a flat
-factor between 2.9 and 9.5. The audio is limited, and partly clipped, before it
+Measured on all three voices across two batches of lines: every clip peaks at
+exactly 0 dBFS, with flat factors from 2.9 to 14 depending on the line and the
+voice. The 22 second frozen line scored 12.3 (Sadaltager), 10.2
+(Zubenelgenubi) and 12.5 (Charon) on the leaderboard's own meter. The audio is limited, and partly clipped, before it
 reaches us. A fixed -1 dB trim on the voice bus before the sidechain and the
 normaliser stops those artefacts being baked into the mix. This is a property of
 the service, not a taste call, so it is a constant in `src/audio/mix.mjs` rather
 than a per-film setting.
+
+### A free voice can be clean and still unusable
+
+Microsoft's `ar-EG-SalmaNeural` produced 32.4 seconds for the frozen line,
+101.9 wpm, 45 percent longer than Sadaltager, and fails the pace gate. Nothing
+was wrong with the audio. The pace alone disqualifies it for video, which is why
+`can_test` and `can_ship` are written down separately in the leaderboard.
+
+### Pause density is invisible until it is measured
+
+Charon and Sadaltager run the same 22 seconds on the frozen line, but Charon
+takes 12 pauses to Sadaltager's 9, so it speaks at about 211 wpm between stops.
+Two voices that look identical in duration cut very differently. This is why the
+leaderboard measures before anyone listens.
 
 ### Music under voice needs a sidechain, not a dip
 

@@ -4,6 +4,14 @@ The default voice is a measurement, not a preference. Models change every few
 weeks, so the skill holds a fixed Egyptian test line and a scoring sheet, and any
 new model is scored against the current champion instead of judged by ear.
 
+The procedure around a pass, the machine gates (G1 complete line, G2 no
+clipping, G3 pace 120-190 wpm) and the blind-listening rule live in
+`voice/PROTOCOL.md`. The machine half is computed by `voice/measure.py`.
+
+Ear scores stay `null` until a person has listened to the sample. A number
+nobody heard is worse than a blank, so no total is presented for the champion
+while the eight scores are empty.
+
 ## Run a test
 
 ```bash
