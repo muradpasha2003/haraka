@@ -112,6 +112,15 @@ the first fifth of the time and then crawls. It read as "stuck at ٣٠٠". Count
 with `outCubic` inside the first 2.2 seconds and holding on the real figure is
 deliberate; crawling is not.
 
+### A silent beat is the failure an agent never sees
+
+A beat declared a spoken line, the clip was missing, and the render succeeded:
+the film simply ended in silence. Nobody notices that in a log; every viewer
+notices it in the first second.
+
+**Rule:** a beat with a `say` line must have audio behind it. If the file is
+missing and no TTS key is set, the build fails. Gate: `audio/missing-voice`.
+
 ### Deterministic seek beats a screen recorder
 
 Playback and recording loses frames under load and never reproduces. Seeking a

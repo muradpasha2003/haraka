@@ -61,13 +61,13 @@
       "id": "turn",
       "role": "turn",
       "template": "title",
-      "dur": 3600,
+      "dur": 5820,
       "text": "المشكلة مش في الفيديو، في أول ٠٫٩ ثانية",
       "sub": "ابدأ من هناك، والباقي هيمشي",
-      "say": "",
+      "say": "المشكلة مش في الفيديو، المشكلة في أول تسعة أعشار الثانية",
       "stretch": true,
-      "spoken_digits": "0.9",
-      "pending": "voice clip to be re-recorded for the corrected line"
+      "spoken_digits": "0.9"
     }
-  ]
+  ],
+  "voice_dir": "assets/voice"
 }
