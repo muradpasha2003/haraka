@@ -87,6 +87,31 @@ it should breathe. A sidechain compressor keyed to the voice drops the bed only
 while someone is speaking. `test/audio-ducking.mjs` measures the depth instead of
 asserting it.
 
+### A number on screen that the voice never says
+
+The turn of the demo read `أول ٠٫٩ ثانية` while the spoken line said a different
+figure. Both were rendered correctly. The numerals gate passed, because it checks
+glyphs, not meaning: one number system, consistent digits, and the sentence still
+contradicted itself in the same second.
+
+**Rule:** every figure on screen must appear in the voice line. Numbers spelled as
+words cannot be matched by a machine, so the beat declares the spoken form in
+`spoken_digits` and the gate compares the two sets. Gates: `writing/number-mismatch`,
+`writing/number-unspoken`.
+
+### An em dash in the template is not a range
+
+The attribution line under a quote carried a leading dash in the template, so a
+caption that already ended a range rendered as a dash hanging off the left. The
+dash belongs in the data, where the person writing the line can see it.
+
+### Easing that finishes early looks like a frozen counter
+
+A counter over a stretched beat used `outExpo`, which reaches 80% of its value in
+the first fifth of the time and then crawls. It read as "stuck at ٣٠٠". Counting
+with `outCubic` inside the first 2.2 seconds and holding on the real figure is
+deliberate; crawling is not.
+
 ### Deterministic seek beats a screen recorder
 
 Playback and recording loses frames under load and never reproduces. Seeking a

@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openScene, runGates } from '../src/render.mjs';
 import { AUDIT } from '../src/gates/arabic.mjs';
-import { checkWriting } from '../src/gates/writing.mjs';
+import { checkWriting, checkNumbers } from '../src/gates/writing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMO = join(ROOT, 'examples/demo/script.json');
@@ -65,6 +65,21 @@ export async function proveAll() {
     mutate(spec);
     const v = checkWriting(spec);
     rows.push({ gate: 'writing', rule, what, caught: v.some((x) => x.rule === rule), n: v.length });
+  }
+
+  // numbers: the gate that catches a figure the voice never says
+  {
+    const spec = JSON.parse(readFileSync(DEMO, 'utf8'));
+    spec.beats[4].spoken_digits = '0.048';
+    const v = checkNumbers(spec);
+    rows.push({ gate: 'numbers', rule: 'writing/number-mismatch', what: 'screen 0.9s, voice says 0.048', caught: v.some((x) => x.rule === 'writing/number-mismatch'), n: v.length });
+  }
+  {
+    const spec = JSON.parse(readFileSync(DEMO, 'utf8'));
+    delete spec.beats[4].spoken_digits;
+    spec.beats[4].say = 'المشكلة مش في الفيديو، المشكلة في أول تمنية وأربعين جزء من الثانية';
+    const v = checkNumbers(spec);
+    rows.push({ gate: 'numbers', rule: 'writing/number-unspoken', what: 'screen has a figure, voice has none', caught: v.some((x) => x.rule === 'writing/number-unspoken'), n: v.length });
   }
 
   const pad = (s, n) => String(s).padEnd(n);

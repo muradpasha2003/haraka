@@ -41,4 +41,39 @@ export function checkWriting(spec) {
   return v;
 }
 
+/* The numerals gate checks the glyphs. This one checks the meaning: a number the
+   viewer reads must also be a number the viewer hears, or the film contradicts
+   itself in the same second. Numbers written as words cannot be matched by a
+   machine, so the beat declares the spoken form in `spoken_digits`. */
+const AR2LAT = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٫': '.', '٬': '' };
+
+export function normalizeNumbers(str = '') {
+  return String(str)
+    .replace(/[٠-٩٫٬]/g, (c) => AR2LAT[c] ?? c)
+    .replace(/[^0-9.]+/g, ' ')
+    .split(' ')
+    .filter((t) => /[0-9]/.test(t))
+    .map((t) => t.replace(/^\.+|\.+$/g, ''))
+    .filter(Boolean);
+}
+
+export function checkNumbers(spec) {
+  const v = [];
+  (spec.beats || []).forEach((b, i) => {
+    const onScreen = normalizeNumbers(b.text || '');
+    if (!onScreen.length) return;
+    const spoken = new Set([...normalizeNumbers(b.say || ''), ...normalizeNumbers(b.spoken_digits || '')]);
+    if (!spoken.size) {
+      v.push({ rule: 'writing/number-unspoken', beat: i,
+        detail: `beat ${i} shows ${onScreen.join(', ')} but the voice line says no number; add "spoken_digits" with the spoken form` });
+      return;
+    }
+    for (const n of onScreen) {
+      if (!spoken.has(n)) v.push({ rule: 'writing/number-mismatch', beat: i,
+        detail: `beat ${i} shows ${n} but the voice says ${[...spoken].join(', ')}` });
+    }
+  });
+  return v;
+}
+
 export const ROLES_REF = ROLES;

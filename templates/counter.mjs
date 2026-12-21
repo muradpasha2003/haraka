@@ -7,10 +7,12 @@ export function counter(beat, ctx) {
     <div class="label" dir="rtl">${esc(beat.label || '')}</div>
   </div>`;
   const D = beat.dur || 3000;
-  const countDur = beat.stretch ? Math.max(1100, D - 1000) : 1100;
+  // a stretched beat counts to its figure inside the first 2.2s and then holds
+  // there on purpose: the number is the point, the hold is where it lands
+  const countDur = beat.stretch ? Math.min(2200, Math.max(900, D - 800)) : 1100;
   const labelAt = beat.stretch ? Math.round(D * 0.6) : 520;
   const anim = [
-    { sel: '.num', kind: 'count', from: beat.from ?? 0, to: beat.to ?? 100, start: 120, dur: countDur, ease: 'outExpo' },
+    { sel: '.num', kind: 'count', from: beat.from ?? 0, to: beat.to ?? 100, start: 120, dur: countDur, ease: 'outCubic' },
     { sel: '.value', from: { opacity: 0, scale: 0.9 }, to: { opacity: 1, scale: 1 }, start: 0, dur: 420, ease: 'outBack' },
     { sel: '.label', from: { opacity: 0, y: 16 }, to: { opacity: 1, y: 0 }, start: labelAt, dur: 460 }
   ];

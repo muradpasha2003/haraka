@@ -5,7 +5,7 @@ export function quote(beat, ctx) {
   <div class="stack">
     <div class="mark" aria-hidden="true">«</div>
     <blockquote class="q" dir="rtl">${esc(beat.text)}</blockquote>
-    ${beat.by ? `<div class="by" dir="rtl">— ${esc(beat.by)}</div>` : ''}
+    ${beat.by ? `<div class="by" dir="rtl">${esc(beat.by)}</div>` : ''}
   </div>`;
   const anim = [
     { sel: '.mark', from: { opacity: 0, scale: 0.6 }, to: { opacity: 0.9, scale: 1 }, start: 0, dur: 420, ease: 'outBack' },

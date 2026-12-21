@@ -1,5 +1,5 @@
 import { AUDIT } from './arabic.mjs';
-import { checkWriting } from './writing.mjs';
+import { checkWriting, checkNumbers } from './writing.mjs';
 
 export function checkSpec(spec) {
   const v = [];
@@ -12,4 +12,4 @@ export function checkSpec(spec) {
   return v;
 }
 
-export { AUDIT, checkWriting };
+export { AUDIT, checkWriting, checkNumbers };
