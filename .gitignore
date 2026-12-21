@@ -1,0 +1,4 @@
+node_modules/
+examples/*/out/frames/
+*.log
+.DS_Store

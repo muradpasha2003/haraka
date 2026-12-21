@@ -1,0 +1,15 @@
+{
+  "name": "haraka",
+  "version": "0.1.0",
+  "description": "حركة — Arabic-first motion graphics for agents. A one-line topic in, a correct 9:16 MP4 out.",
+  "type": "module",
+  "bin": { "haraka": "./bin/haraka.mjs" },
+  "scripts": {
+    "doctor": "node bin/haraka.mjs doctor",
+    "prove": "node bin/haraka.mjs prove",
+    "demo": "node bin/haraka.mjs render examples/demo/script.json"
+  },
+  "dependencies": { "playwright-core": "^1.66.1" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

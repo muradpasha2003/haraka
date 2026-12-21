@@ -1,0 +1,79 @@
+# LEARNINGS
+
+One entry per thing that broke, dated, with what it looked like and what fixed
+it. This file is the point of the repo: the code is replaceable, this is not.
+
+---
+
+## 2026-12-21
+
+### Negative letter-spacing destroys Arabic, and it is the first thing a designer reaches for
+
+Six variants of the same line were rendered side by side. The correct one, one
+with `letter-spacing: -0.02em`, one with `-0.04em`, one without `dir="rtl"`, one
+with `line-height: 1.2`, one with a single-family font stack. Every broken one
+still produced a frame. The negative spacing pulled the joins apart so the word
+stopped reading as a word; without `dir` the question mark jumped to the wrong
+end; at `line-height: 1.2` the marks of one line touched the next.
+
+**Rule:** `letter-spacing` is `0` on Arabic, always. Gate: `negative-letter-spacing`.
+
+### The first render overflowed the right edge
+
+A title at 116px in a 1280 wide frame ran past the edge. Nothing warned. A
+person looking at the frame saw it instantly. Measuring is the only way to catch
+this before a human does.
+
+**Rule:** every text box is measured against the safe box at three points inside
+every beat. Gate: `safe-area/overflow`.
+
+### The decorative quote mark was the second thing to overflow
+
+A `”` set at 2x display size with `line-height: .9` overflowed its box, and the
+gate fired on a node that carried no meaning. Two fixes, both kept: decoration
+carries `aria-hidden="true"` and is skipped by the content check, and the mark
+itself was resized and changed to `«`, which is what Arabic actually uses.
+
+**Rule:** a check that fires on decoration teaches people to ignore the check.
+
+### A horizontal slide crosses the safe edge mid-animation
+
+List items entered from `x: 34`. The gate fired at the beat's 15% mark, when the
+third item was still off to the side. The animation was not wrong, the axis was:
+a horizontal entrance spends its first frames outside the box.
+
+**Rule:** entrance animations move on y. Gate: `safe-area/overflow` catches the
+rest.
+
+### `document.fonts.check()` lies about subset fonts
+
+`document.fonts.check('700 16px "Alexandria"')` returned false while the Arabic
+text was rendering correctly. The default test string is Latin, and the Arabic
+subset declares a `unicode-range` that excludes it. The check was measuring the
+wrong thing.
+
+**Rule:** inspect `FontFace.status` for the family instead of asking `check()`.
+Gate: `font-loaded`.
+
+### Gemini TTS arrives already clipped
+
+Measured on all three voices: every clip peaks at exactly 0 dBFS, with a flat
+factor between 2.9 and 9.5. The audio is limited, and partly clipped, before it
+reaches us. A fixed -1 dB trim on the voice bus before the sidechain and the
+normaliser stops those artefacts being baked into the mix. This is a property of
+the service, not a taste call, so it is a constant in `src/audio/mix.mjs` rather
+than a per-film setting.
+
+### Music under voice needs a sidechain, not a dip
+
+A static volume drop makes the music quiet everywhere, including the gaps where
+it should breathe. A sidechain compressor keyed to the voice drops the bed only
+while someone is speaking. `test/audio-ducking.mjs` measures the depth instead of
+asserting it.
+
+### Deterministic seek beats a screen recorder
+
+Playback and recording loses frames under load and never reproduces. Seeking a
+paused timeline to an exact millisecond and screenshotting gives 438 frames of a
+14.6 second film in about 40 seconds, identical on every run, and the audio can
+be placed against the same clock.

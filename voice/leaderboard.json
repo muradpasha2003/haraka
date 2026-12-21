@@ -1,0 +1,88 @@
+{
+  "_format": "haraka voice leaderboard v1 — see voice/README.md",
+  "_note": "Fields beyond the v1 schema (machine, gates, status, method, pending_candidates) are additive; a v1 reader can ignore them. The eight scores are ear scores and stay null until a person has listened to voice/samples/<model>__<voice>.wav.",
+  "updated_at": "2026-12-21",
+  "method": {
+    "test_line": "voice/test-line.txt (frozen 2026-12-21, includes the deploy clause)",
+    "instruction": "Egyptian Arabic from Cairo. A friend explaining a real problem: warm, relaxed, conversational pace, a small smile in the voice, never a presenter reading a script.",
+    "measure": "voice/measure.py — duration, pace, pause structure, levels, clipping; no ears involved",
+    "gates": {
+      "G1": "whole line spoken, no truncation or repeated clause",
+      "G2": "no clipping (peak 0 dBFS with flat factor > 2 means it clips; trim before muxing)",
+      "G3": "pace 120-190 words per minute overall"
+    }
+  },
+  "champion": {
+    "model": "gemini-2.5-flash-preview-tts",
+    "voice": "Sadaltager",
+    "total": null,
+    "since": "2026-12-21",
+    "note": "Mohamed's pick by ear on 2026-12-21, before the sheet existed. On the machine layer it is the fastest gate-passing entry (147.8 wpm) with the fewest pauses of the Gemini three after Zubenelgenubi. Ear scores still null: nobody has scored the frozen line yet."
+  },
+  "runs": [
+    {
+      "date": "2026-12-21",
+      "model": "gemini-2.5-flash-preview-tts",
+      "voice": "Sadaltager",
+      "sample": "voice/samples/gemini-2.5-flash-preview-tts__Sadaltager.wav",
+      "scores": {"jeem": null, "thaa": null, "dhal": null, "qaf": null, "pausing": null, "rhythm": null, "register": null, "latin_term": null},
+      "total": null,
+      "machine": {"duration_s": 22.32, "wpm_total": 147.8, "wpm_speaking": 185.2, "pause_count": 9, "longest_pause_s": 0.78, "peak_dbfs": 0.0, "flat_factor": 12.31, "clipped": true},
+      "gates": {"G1": null, "G2": false, "G3": true},
+      "status": "pending_ear",
+      "notes": "22.32s, 147.8 wpm, 9 pauses. Peaks at 0 dBFS with flat factor 12.3, so it clips: needs the -1 dB trim. Ear scores pending."
+    },
+    {
+      "date": "2026-12-21",
+      "model": "gemini-2.5-flash-preview-tts",
+      "voice": "Zubenelgenubi",
+      "sample": "voice/samples/gemini-2.5-flash-preview-tts__Zubenelgenubi.wav",
+      "scores": {"jeem": null, "thaa": null, "dhal": null, "qaf": null, "pausing": null, "rhythm": null, "register": null, "latin_term": null},
+      "total": null,
+      "machine": {"duration_s": 24.16, "wpm_total": 136.6, "wpm_speaking": 158.8, "pause_count": 8, "longest_pause_s": 0.65, "peak_dbfs": 0.0, "flat_factor": 10.16, "clipped": true},
+      "gates": {"G1": null, "G2": false, "G3": true},
+      "status": "pending_ear",
+      "notes": "24.16s, 136.6 wpm, 8 pauses: the slowest of the Gemini three and 1.8s longer than Sadaltager. Clips at 0 dBFS (flat 10.2). Ear scores pending."
+    },
+    {
+      "date": "2026-12-21",
+      "model": "gemini-2.5-flash-preview-tts",
+      "voice": "Charon",
+      "sample": "voice/samples/gemini-2.5-flash-preview-tts__Charon.wav",
+      "scores": {"jeem": null, "thaa": null, "dhal": null, "qaf": null, "pausing": null, "rhythm": null, "register": null, "latin_term": null},
+      "total": null,
+      "machine": {"duration_s": 22.48, "wpm_total": 146.8, "wpm_speaking": 211.0, "pause_count": 12, "longest_pause_s": 1.0, "peak_dbfs": 0.0, "flat_factor": 13.81, "clipped": true},
+      "gates": {"G1": null, "G2": false, "G3": true},
+      "status": "pending_ear",
+      "notes": "22.48s, 146.8 wpm, but 12 pauses and 211 wpm inside speech: same total length as Sadaltager cut into more pieces, so the phrases are faster and the stops more frequent. Clips at 0 dBFS (flat 13.8). Ear scores pending."
+    },
+    {
+      "date": "2026-12-21",
+      "model": "edge-tts",
+      "voice": "ar-EG-SalmaNeural",
+      "sample": "voice/samples/edge-tts__ar-EG-SalmaNeural.wav",
+      "scores": {"jeem": null, "thaa": null, "dhal": null, "qaf": null, "pausing": null, "rhythm": null, "register": null, "latin_term": null},
+      "total": null,
+      "machine": {"duration_s": 32.38, "wpm_total": 101.9, "wpm_speaking": 128.7, "pause_count": 11, "longest_pause_s": 1.1, "peak_dbfs": -4.5, "flat_factor": 0.0, "clipped": false},
+      "gates": {"G1": null, "G2": true, "G3": false},
+      "status": "pending_ear",
+      "notes": "Microsoft's free ar-EG voice. 32.38s and 101.9 wpm: 45% longer than Sadaltager, fails the pace gate, so it cannot be the video voice whatever it sounds like. Clean level, no clipping. Ear scores pending."
+    }
+  ],
+  "pending_candidates": [
+    {
+      "model": "tokenaii/Replica-Harf-EG",
+      "vendor": "TokenAI",
+      "claim": "Egyptian Arabic dialect-specialized TTS, 1,000+ hours of Egyptian speech, voice cloning and voice design; model card reports its own 'WER · Egyptian Whisper' figure",
+      "blocker": "No hosted endpoint (tokenai.llc lists the model with Availability empty), needs ~4 GB VRAM and 3.6 GB RAM, our box has 1 vCPU and 1 GB. A public Hugging Face Space and a Google Colab sign-in were both considered and declined on 2026-12-21.",
+      "licence": "TokenAI custom non-commercial: testable, not shippable inside Tathabbut",
+      "retest_when": "it gets an inference endpoint, or we have a GPU box"
+    },
+    {
+      "model": "elevenlabs (dubbing v2.5 / multilingual)",
+      "claim": "90+ languages including Arabic, never claims Egyptian",
+      "blocker": "no account, no API key",
+      "status": "unproven, and its own claim does not cover the dialect"
+    }
+  ]
+}
