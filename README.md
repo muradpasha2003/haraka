@@ -24,6 +24,16 @@ seeks it to an exact millisecond per frame and screenshots it, ffmpeg encodes th
 frames. A 14.6 second 1080x1920 film is 438 frames and renders in about 40
 seconds on one core, identically on every run.
 
+## Read next
+
+- [SKILL.md](SKILL.md): the cold-start procedure an agent follows
+- [docs/arabic.md](docs/arabic.md): the six ways Arabic breaks on screen
+- [docs/writing-layer.md](docs/writing-layer.md): hook, question, example, turn
+- [docs/comparison.md](docs/comparison.md): what Remotion Skills and Motion Canvas do that we do not
+- [LEARNINGS.md](LEARNINGS.md): every defect, dated, with what fixed it
+- [voice/README.md](voice/README.md): the Egyptian voice leaderboard
+- [examples/demo/script.json](examples/demo/script.json): a real film, kept as the fixture that fails
+
 ## Requirements
 
 - Node 20 or newer

@@ -22,6 +22,8 @@ jobs:
         run: node bin/haraka.mjs doctor
       - name: skill frontmatter parses
         run: node test/frontmatter.mjs
+      - name: relative links resolve
+        run: node test/links.mjs
       - name: every gate blocks a broken render
         run: node bin/haraka.mjs prove
       - name: README numbers match the build

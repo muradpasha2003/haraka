@@ -39,8 +39,33 @@ function fail(violations, title = 'gates failed') {
   process.exit(1);
 }
 
+/* dur: "auto" takes the beat's length from its own voice clip instead of a
+   number typed by hand. Motion Canvas solves the same problem with named time
+   events dragged in an editor; we do not have an editor, so the clip is the
+   authority and the spec stops carrying a number that has to be re-typed every
+   time the voice is regenerated. */
+function measureMs(file) {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+  const d = parseFloat((r.stdout || '').trim());
+  return Number.isFinite(d) ? Math.round(d * 1000) : null;
+}
+
+function resolveAutoDurations(spec, specPath) {
+  const dir = join(dirname(resolve(specPath)), spec.voice_dir || 'assets/voice');
+  const missing = [];
+  spec.beats.forEach((b, i) => {
+    if (b.dur !== 'auto') return;
+    const file = join(dir, `b${i}.wav`);
+    const ms = existsSync(file) ? measureMs(file) : null;
+    if (ms == null) { missing.push(`b${i}.wav`); return; }
+    b.dur = ms + (b.tail ?? 500);
+  });
+  if (missing.length) throw new Error(`dur: "auto" needs a voice clip; missing ${missing.join(', ')} in ${dir}`);
+}
+
 function loadSpec(path) {
   const spec = readSpec(path);
+  resolveAutoDurations(spec, path);
   const size = SIZES[spec.size];
   if (!size) throw new Error(`unknown size ${spec.size}`);
   spec._w = size.w;

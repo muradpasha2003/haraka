@@ -121,6 +121,23 @@ the first fifth of the time and then crawls. It read as "stuck at ٣٠٠". Count
 with `outCubic` inside the first 2.2 seconds and holding on the real figure is
 deliberate; crawling is not.
 
+### A list of animation libraries is not a list of video tools
+
+A list of fourteen "open-source animation projects for AI agents" arrived. Ten
+were web animation libraries: they animate a page and produce no file. Two were
+renderers (Remotion, Motion Canvas), one was a physics engine, one a 3D modeller.
+The question that sorts them is not "can it animate" but "can it hand you a
+finished MP4 without a human clicking through a GUI", and most of the list cannot.
+Expect more of these lists; sort them by output, not by stars.
+
+### A beat's length should be measured, not typed
+
+A spoken beat's duration was a number in `script.json`. Every time the voice was
+regenerated, that number was wrong, and the fix was: measure the clip, retype
+every duration, render again. Motion Canvas solves this by making timing part of
+the scene's control flow. We do not have control flow, so the clip is the
+authority: `"dur": "auto"` measures the beat's own voice file and adds its tail.
+
 ### A gate that measured the wrong thing
 
 The first frame-zero rule was the playbook's: top third against bottom third, and
